@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menu Tiệm Nhỏ Của Gia Minh</title>
+  <style>
+    :root {
+      --bg: #fff7fb;
+      --card: #ffffff;
+      --pink: #ff6fa5;
+      --pink-soft: #ffe4ef;
+      --yellow: #ffd166;
+      --yellow-soft: #fff6d6;
+      --mint: #52b788;
+      --mint-soft: #e6f7ef;
+      --text: #2d232e;
+      --muted: #766678;
+      --border: #f2dce6;
+      --danger: #e63946;
+      --shadow: 0 8px 24px rgba(255, 111, 165, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #fff5f9 0%, #fffdf7 100%);
+      color: var(--text);
+      padding-bottom: 110px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      color: #d6336c;
+      letter-spacing: -0.2px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .owner-btn {
+      border: none;
+      background: var(--pink);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(255, 111, 165, 0.28);
+      white-space: nowrap;
+    }
+
+    .owner-btn.active {
+      background: var(--mint);
+      box-shadow: 0 4px 12px rgba(82, 183, 136, 0.28);
+    }
+
+    .controls {
+      max-width: 920px;
+      margin: 12px auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--pink);
+    }
+
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .pill {
+      background: var(--pink-soft);
+      color: #b5174d;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .pill.yellow {
+      background: var(--yellow-soft);
+      color: #8a5a00;
+    }
+
+    .pill.mint {
+      background: var(--mint-soft);
+      color: #1b6b47;
+    }
+
+    main {
+      max-width: 920px;
+      margin: 16px auto;
+      padding: 0 14px;
+    }
+
+    .owner-banner {
+      display: none;
+      background: #e8f8f0;
+      border: 1.5px solid #8ce0b6;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .owner-banner.show {
+      display: flex;
+    }
+
+    .save-btn {
+      border: none;
+      background: var(--mint);
+      color: #fff;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+    }
+
+    .item-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .item-card.selected {
+      border-color: var(--pink);
+      background: #fff9fc;
+    }
+
+    .item-card.out-of-stock {
+      opacity: 0.65;
+      background: #fafafa;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .item-name {
+      font-weight: 700;
+      font-size: 1rem;
+      line-height: 1.3;
+    }
+
+    .stock-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      background: var(--mint-soft);
+      color: #1b6b47;
+    }
+
+    .stock-badge.low {
+      background: var(--yellow-soft);
+      color: #945d00;
+    }
+
+    .stock-badge.empty {
+      background: #ffe3e6;
+      color: var(--danger);
+    }
+
+    .item-price {
+      font-weight: 700;
+      color: #c92a65;
+      font-size: 0.95rem;
+    }
+
+    .customer-controls, .owner-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff2f7;
+      padding: 4px 8px;
+      border-radius: 12px;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid #f3bfd4;
+      background: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      color: #c92a65;
+    }
+
+    .qty-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .qty-val {
+      min-width: 22px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .owner-controls {
+      display: none;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .owner-mode .owner-controls {
+      display: flex;
+    }
+
+    .stock-input {
+      width: 76px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1.5px solid #c9ead9;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1.5px solid var(--border);
+      padding: 12px 16px;
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.06);
+      z-index: 25;
+    }
+
+    .bottom-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .clear-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      top: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2d232e;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <h1>🍡 Menu Tiệm Nhỏ Của Gia Minh</h1>
+        <p>Chọn món dễ thương • Cập nhật tồn kho nhanh</p>
+      </div>
+      <button id="ownerToggleBtn" class="owner-btn" type="button">🔒 Chế độ Chủ</button>
+    </div>
+
+    <div class="controls">
+      <input id="searchInput" class="search-input" type="search" placeholder="Tìm tên món (ví dụ: Phô mai 11cm, Xiên...)" />
+      <div class="summary-strip">
+        <span id="totalItemsPill" class="pill">Tổng loại món: 0</span>
+        <span id="totalStockPill" class="pill yellow">Tổng tồn kho: 0</span>
+        <span id="statusPill" class="pill mint">Khách xem menu</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="ownerBanner" class="owner-banner">
+      <div>
+        <strong>🛠️ Đang bật Chế độ Chủ</strong> — Sửa số lượng tồn kho từng món rồi bấm lưu.
+      </div>
+      <button id="saveStockBtn" class="save-btn" type="button">💾 Lưu &amp; Cập Nhật</button>
+    </div>
+
+    <div id="menuGrid" class="grid"></div>
+  </main>
+
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <div>
+        <div id="pickedCount" style="font-weight: 700; font-size: 0.95rem;">Đã chọn: 0 món</div>
+        <div id="pickedTotal" style="font-size: 0.85rem; color: #c92a65; font-weight: 700;">Tạm tính: 0đ</div>
+      </div>
+      <button id="clearPickedBtn" class="clear-btn" type="button">Xoá chọn</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const OWNER_PIN = "1704";
+    const STORAGE_KEY = "tiem_nho_gia_minh_v1704";
+
+    const DEFAULT_ITEMS = [
+      { id: 1, name: "Phô mai 11cm", price: 15000, stock: 1 },
+      { id: 2, name: "Xiên xúc xích nướng", price: 12000, stock: 10 },
+      { id: 3, name: "Cá viên chiên giòn", price: 10000, stock: 12 },
+      { id: 4, name: "Bò viên gân dai", price: 12000, stock: 10 },
+      { id: 5, name: "Chả cá thác lác", price: 12000, stock: 8 },
+      { id: 6, name: "Tôm viên phô mai", price: 15000, stock: 8 },
+      { id: 7, name: "Hồ lô nướng mật ong", price: 15000, stock: 9 },
+      { id: 8, name: "Há cảo chiên vàng", price: 12000, stock: 10 },
+      { id: 9, name: "Hoành thánh chiên giòn", price: 10000, stock: 10 },
+      { id: 10, name: "Nem chua rán Hà Nội", price: 12000, stock: 12 },
+      { id: 11, name: "Khoai tây lốc xoáy", price: 20000, stock: 7 },
+      { id: 12, name: "Khoai lang kén dẻo", price: 15000, stock: 9 },
+      { id: 13, name: "Bánh gạo cay Hàn Quốc", price: 22000, stock: 6 },
+      { id: 14, name: "Bánh gạo lắc phô mai", price: 22000, stock: 6 },
+      { id: 15, name: "Xiên gà nướng sả ớt", price: 18000, stock: 8 },
+      { id: 16, name: "Cánh gà chiên nước mắm", price: 25000, stock: 5 },
+      { id: 17, name: "Chân gà sả tắc giòn", price: 25000, stock: 5 },
+      { id: 18, name: "Bắp xào bơ tỏi", price: 15000, stock: 10 },
+      { id: 19, name: "Trứng cút nướng mỡ hành", price: 15000, stock: 9 },
+      { id: 20, name: "Bánh tráng trộn sa tế", price: 20000, stock: 8 },
+      { id: 21, name: "Bánh tráng cuộn bơ", price: 20000, stock: 8 },
+      { id: 22, name: "Gỏi cuốn tôm thịt", price: 18000, stock: 7 },
+      { id: 23, name: "Chả giò rế giòn rụm", price: 15000, stock: 8 },
+      { id: 24, name: "Mực nang chiên giòn", price: 22000, stock: 6 },
+      { id: 25, name: "Râu mực nướng muối ớt", price: 22000, stock: 6 },
+      { id: 26, name: "Takoyaki bạch tuộc", price: 25000, stock: 5 },
+      { id: 27, name: "Bánh bạch tuộc phô mai", price: 28000, stock: 5 },
+      { id: 28, name: "Sủi cảo hấp nóng", price: 20000, stock: 7 },
+      { id: 29, name: "Xíu mại trứng muối", price: 18000, stock: 7 },
+      { id: 30, name: "Bánh bao kim sa", price: 18000, stock: 6 },
+      { id: 31, name: "Bánh flan truyền thống", price: 12000, stock: 10 },
+      { id: 32, name: "Rau câu dừa mát lạnh", price: 12000, stock: 10 },
+      { id: 33, name: "Sữa chua nếp cẩm", price: 18000, stock: 7 },
+      { id: 34, name: "Chè khúc bạch hạnh nhân", price: 22000, stock: 6 },
+      { id: 35, name: "Tàu hũ trân châu đường đen", price: 20000, stock: 7 },
+      { id: 36, name: "Bánh su kem lạnh", price: 15000, stock: 8 },
+      { id: 37, name: "Bánh trứng cuộn kem", price: 16000, stock: 7 },
+      { id: 38, name: "Bông lan trứng muối mini", price: 20000, stock: 6 },
+      { id: 39, name: "Mochi nhân kem dâu", price: 18000, stock: 7 },
+      { id: 40, name: "Mochi nhân matcha", price: 18000, stock: 7 },
+      { id: 41, name: "Trà đào cam sả", price: 22000, stock: 10 },
+      { id: 42, name: "Trà vải hoa hồng", price: 22000, stock: 10 },
+      { id: 43, name: "Trà chanh dây hạt chia", price: 20000, stock: 10 },
+      { id: 44, name: "Trà tắc xí muội", price: 15000, stock: 12 },
+      { id: 45, name: "Sữa tươi trân châu đường đen", price: 25000, stock: 8 },
+      { id: 46, name: "Hồng trà sữa truyền thống", price: 20000, stock: 9 },
+      { id: 47, name: "Trà sữa thái xanh", price: 20000, stock: 9 },
+      { id: 48, name: "Matcha latte đá xay", price: 26000, stock: 7 },
+      { id: 49, name: "Cacao sữa đá nguyên chất", price: 22000, stock: 8 },
+      { id: 50, name: "Soda dâu tây bạc hà", price: 20000, stock: 8 },
+      { id: 51, name: "Soda việt quất chanh", price: 20000, stock: 8 },
+      { id: 52, name: "Nước ép cam tươi", price: 22000, stock: 8 },
+      { id: 53, name: "Nước ép ổi hồng", price: 18000, stock: 9 },
+      { id: 54, name: "Nước sâm bí đao hạt chia", price: 15000, stock: 10 },
+      { id: 55, name: "Nước suối ướp lạnh", price: 10000, stock: 15 }
+    ];
+
+    let items = loadItems();
+    let cart = {};
+    let isOwner = false;
+
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_ITEMS);
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) return structuredClone(DEFAULT_ITEMS);
+        return parsed;
+      } catch {
+        return structuredClone(DEFAULT_ITEMS);
+      }
+    }
+
+    function persistItems() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function formatVND(num) {
+      return Number(num || 0).toLocaleString("vi-VN") + "đ";
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function renderSummary() {
+      const totalStock = items.reduce((sum, it) => sum + Number(it.stock || 0), 0);
+      document.getElementById("totalItemsPill").textContent = `Tổng loại món: ${items.length}`;
+      document.getElementById("totalStockPill").textContent = `Tổng tồn kho: ${totalStock}`;
+      document.getElementById("statusPill").textContent = isOwner ? "Chế độ Chủ (Mở khoá)" : "Khách xem menu";
+    }
+
+    function renderCartBar() {
+      let count = 0;
+      let total = 0;
+      for (const it of items) {
+        const q = cart[it.id] || 0;
+        if (q > 0) {
+          count += q;
+          total += q * Number(it.price || 0);
+        }
+      }
+      document.getElementById("pickedCount").textContent = `Đã chọn: ${count} món`;
+      document.getElementById("pickedTotal").textContent = `Tạm tính: ${formatVND(total)}`;
+    }
+
+    function renderMenu() {
+      const keyword = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const grid = document.getElementById("menuGrid");
+      grid.classList.toggle("owner-mode", isOwner);
+
+      const filtered = items.filter((it) => it.name.toLowerCase().includes(keyword));
+      grid.innerHTML = filtered.map((it) => {
+        const stock = Number(it.stock || 0);
+        const picked = cart[it.id] || 0;
+        let badgeClass = "stock-badge";
+        let badgeText = `Còn ${stock}`;
+        if (stock <= 0) {
+          badgeClass += " empty";
+          badgeText = "Hết hàng";
+        } else if (stock <= 2) {
+          badgeClass += " low";
+          badgeText = `Sắp hết (${stock})`;
+        }
+
+        return `
+          <div class="item-card ${picked > 0 ? "selected" : ""} ${stock <= 0 ? "out-of-stock" : ""}">
+            <div>
+              <div class="item-top">
+                <div class="item-name">${it.name}</div>
+                <span class="${badgeClass}">${badgeText}</span>
+              </div>
+              <div class="item-price" style="margin-top:6px;">${formatVND(it.price)}</div>
+            </div>
+
+            <div class="customer-controls">
+              <span style="font-size:0.8rem;color:var(--muted);">Số lượng đặt:</span>
+              <div class="qty-box">
+                <button class="qty-btn" type="button" onclick="changeCart(${it.id}, -1)" ${picked <= 0 ? "disabled" : ""}>-</button>
+                <span class="qty-val">${picked}</span>
+                <button class="qty-btn" type="button" onclick="changeCart(${it.id}, 1)" ${stock <= 0 || picked >= stock ? "disabled" : ""}>+</button>
+              </div>
+            </div>
+
+            <div class="owner-controls">
+              <label style="font-size:0.82rem;font-weight:700;color:#1b6b47;">Tồn kho:</label>
+              <input class="stock-input" type="number" min="0" value="${stock}" data-stock-id="${it.id}" />
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      renderSummary();
+      renderCartBar();
+    }
+
+    window.changeCart = function(id, delta) {
+      const item = items.find((x) => x.id === id);
+      if (!item) return;
+      const maxStock = Number(item.stock || 0);
+      const next = (cart[id] || 0) + delta;
+      if (next < 0) return;
+      if (next > maxStock) {
+        showToast(`Chỉ còn ${maxStock} ${item.name}`);
+        return;
+      }
+      if (next === 0) delete cart[id];
+      else cart[id] = next;
+      renderMenu();
+    };
+
+    document.getElementById("ownerToggleBtn").addEventListener("click", () => {
+      if (isOwner) {
+        isOwner = false;
+        document.getElementById("ownerToggleBtn").textContent = "🔒 Chế độ Chủ";
+        document.getElementById("ownerToggleBtn").classList.remove("active");
+        document.getElementById("ownerBanner").classList.remove("show");
+        renderMenu();
+        showToast("Đã thoát Chế độ Chủ");
+        return;
+      }
+
+      const pin = prompt("Nhập mật khẩu Chế độ Chủ:");
+      if (pin === null) return;
+      if (pin.trim() === OWNER_PIN) {
+        isOwner = true;
+        document.getElementById("ownerToggleBtn").textContent = "🔓 Đang mở Chủ";
+        document.getElementById("ownerToggleBtn").classList.add("active");
+        document.getElementById("ownerBanner").classList.add("show");
+        renderMenu();
+        showToast("Đã mở Chế độ Chủ");
+      } else {
+        showToast("Sai mật khẩu rồi!");
+      }
+    });
+
+    document.getElementById("saveStockBtn").addEventListener("click", () => {
+      const inputs = document.querySelectorAll("input[data-stock-id]");
+      inputs.forEach((inp) => {
+        const id = Number(inp.getAttribute("data-stock-id"));
+        const val = Math.max(0, parseInt(inp.value, 10) || 0);
+        const found = items.find((x) => x.id === id);
+        if (found) {
+          found.stock = val;
+          if ((cart[id] || 0) > val) {
+            if (val === 0) delete cart[id];
+            else cart[id] = val;
+          }
+        }
+      });
+      persistItems();
+      renderMenu();
+      showToast("Đã lưu tồn kho mới!");
+    });
+
+    document.getElementById("clearPickedBtn").addEventListener("click", () => {
+      cart = {};
+      renderMenu();
+      showToast("Đã xoá món đã chọn");
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderMenu);
+
+    renderMenu();
+  </script>
+</body>
+</html>
